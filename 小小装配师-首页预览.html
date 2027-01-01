@@ -155,16 +155,16 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
     const loadingPercent = document.getElementById("game-loading-percent");
     const loadingBar = loading?.querySelector("[role=progressbar]");
     const loadingContinue = document.getElementById("game-loading-continue");
-    let loadingTimer = 0;
     let loadingFallbackTimer = 0;
     let loadingTarget = "";
     let loadingToken = 0;
-    const loadingFallbackMs = 20000;
-    const updateLoadingProgress = value => {
-      const amount = Math.max(0, Math.min(100, Math.round(value)));
-      loadingFill.style.width = `${amount}%`;
-      loadingPercent.textContent = `${amount}%`;
+    const loadingFallbackMs = 60000;
+    const updateLoadingProgress = (value, status = "") => {
+      const amount = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+      loadingFill.style.width = String(amount) + "%";
+      loadingPercent.textContent = String(amount) + "%";
       loadingBar.setAttribute("aria-valuenow", String(amount));
+      if (status) loadingStatus.textContent = status;
     };
     const hideLoading = token => {
       window.setTimeout(() => {
@@ -173,51 +173,63 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
         loading.classList.remove("is-ready", "is-long");
       }, 420);
     };
-    const finishLoading = (reason = "load") => {
+    const finishLoading = (reason = "ready") => {
       if (!loadingTarget || frame.dataset.src !== loadingTarget || shell.hidden || loading.classList.contains("is-hidden")) return;
-      window.clearInterval(loadingTimer);
       window.clearTimeout(loadingFallbackTimer);
       loadingContinue.hidden = true;
-      loadingContinue.textContent = "继续进入关卡";
-      updateLoadingProgress(100);
-      loadingStatus.textContent = reason === "continue" ? "已进入关卡，3D 场景继续准备" : "加载完成";
+      updateLoadingProgress(100, reason === "ready" ? "关卡准备完成" : "已进入关卡");
       loading.classList.add("is-ready");
       hideLoading(loadingToken);
     };
     const showLoadingFallback = () => {
       if (!loadingTarget || frame.dataset.src !== loadingTarget || shell.hidden || loading.classList.contains("is-hidden")) return;
       loading.classList.add("is-long");
-      loadingStatus.textContent = "网络较慢，关卡已打开，3D 场景仍在准备";
+      loadingStatus.textContent = "核心资源加载时间较长，可以重新加载";
       loadingContinue.hidden = false;
+      loadingContinue.textContent = "重新加载关卡";
+    };
+    const retryLoading = () => {
+      if (!loadingTarget) return;
+      const src = loadingTarget + (loadingTarget.includes("?") ? "&" : "?") + "reload=" + Date.now();
+      showLoading(levels[new URLSearchParams(location.search).get("level")]);
+      frame.src = src;
     };
     const showLoading = level => {
       const token = ++loadingToken;
       loadingTarget = level.src;
-      window.clearInterval(loadingTimer);
       window.clearTimeout(loadingFallbackTimer);
       loading.classList.remove("is-hidden", "is-ready", "is-long");
       loadingContinue.hidden = true;
-      loadingContinue.textContent = "继续进入关卡";
-      loadingTitle.textContent = `正在进入 ${level.title}`;
-      loadingStatus.textContent = "正在载入关卡文件";
-      updateLoadingProgress(8);
-      loadingTimer = window.setInterval(() => {
-        if (token !== loadingToken) return;
-        const current = Number(loadingBar.getAttribute("aria-valuenow")) || 8;
-        const next = Math.min(90, current + (current < 30 ? 6 : current < 62 ? 4 : 2));
-        updateLoadingProgress(next);
-        loadingStatus.textContent = next >= 86 ? "场景资源较大，正在继续加载，请稍候" : next >= 68 ? "正在生成装配场景" : next >= 38 ? "正在准备 3D 模型" : "正在解析关卡界面";
-        if (next >= 86) loading.classList.add("is-long");
-      }, 520);
+      loadingContinue.textContent = "重新加载关卡";
+      loadingTitle.textContent = "正在进入 " + level.title;
+      updateLoadingProgress(3, "正在载入关卡文件");
       loadingFallbackTimer = window.setTimeout(showLoadingFallback, loadingFallbackMs);
+      void token;
     };
-    loadingContinue.addEventListener("click", () => finishLoading("continue"));
-    frame.addEventListener("load", () => finishLoading("load"));
+    loadingContinue.addEventListener("click", retryLoading);
+    frame.addEventListener("load", () => {
+      if (!loadingTarget || frame.dataset.src !== loadingTarget || shell.hidden || loading.classList.contains("is-hidden")) return;
+      const current = Number(loadingBar.getAttribute("aria-valuenow")) || 3;
+      if (current < 8) updateLoadingProgress(8, "页面已打开，正在准备核心资源");
+    });
     window.addEventListener("message", event => {
       if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
       const data = event.data || {};
       const currentLevel = new URLSearchParams(location.search).get("level");
-      if (data.type === "assembly-ready" && String(data.level) === String(currentLevel)) finishLoading("ready");
+      if (String(data.level) !== String(currentLevel)) return;
+      if (data.type === "assembly-progress") {
+        const progress = Number(data.progress);
+        if (Number.isFinite(progress)) updateLoadingProgress(Math.min(99, Math.max(3, progress)), data.stage || "正在准备关卡资源");
+        if (progress >= 86) loading.classList.add("is-long");
+      } else if (data.type === "assembly-error") {
+        window.clearTimeout(loadingFallbackTimer);
+        loading.classList.add("is-long");
+        loadingStatus.textContent = data.stage || "核心资源加载失败，请重新加载";
+        loadingContinue.hidden = false;
+        loadingContinue.textContent = "重新加载关卡";
+      } else if (data.type === "assembly-ready") {
+        finishLoading("ready");
+      }
     });
     const route = () => {
       const id = new URLSearchParams(location.search).get("level");
@@ -252,6 +264,4 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
 </script>
 </body>
 </html>
-
-
 
