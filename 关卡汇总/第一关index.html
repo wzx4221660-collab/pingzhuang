@@ -295,9 +295,9 @@ body.studio.inspect:before{opacity:.42}
 <div id="toast" role="status"></div>
 <div id="photo" class="panel" hidden><button id="back">返回装配</button><div class="separator"></div><button id="angle">整车</button><button id="lightset">日光</button><button id="doors">全开</button><button id="snap">保存高清图</button></div>
 <div id="dialog" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><b id="award">★ ★ ★</b><h2 id="title"></h2><div id="copy"></div><div id="buttons"></div></section></div>
-<input id="recordings" type="file" accept="audio/*" multiple hidden><audio id="score" loop preload="auto" src="l01_audio/score.mp3"></audio><audio id="cue"></audio><div id="spark"></div>
+<input id="recordings" type="file" accept="audio/*" multiple hidden><audio id="score" loop preload="none" src="l01_audio/score.mp3"></audio><audio id="cue"></audio><div id="spark"></div>
 <div id="error" hidden>请用开启图形加速、支持 WebGL 2 的 Chrome 或 Edge 打开此游戏。</div>
-<audio id="win" preload="auto" src="l01_audio/win.mp3"></audio>
+<audio id="win" preload="none" src="l01_audio/win.mp3"></audio>
 <script>const scriptLines=[
  "小骑士，点下方的前桥总成，出发！",
  "轮到后桥啦，点一下后桥总成！",
@@ -3457,6 +3457,6 @@ $('horn').onclick=()=>{
  notice('嘀嘀！')
 };
 window.addEventListener('resize',resize);mountGuide();studioMode(0,false);resize();sync();openingStart=performance.now();openingPose={yaw,pitch,dist,target:target.clone()};render(performance.now());
-</script></body></html>
+if(window.parent!==window)requestAnimationFrame(()=>window.parent.postMessage({type:"assembly-ready",level:"1"},location.origin));</script></body></html>
 
 
