@@ -5,6 +5,103 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examp
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 
 const $ = (id) => document.getElementById(id);
+const ASSEMBLY_LEVEL = '2';
+let assemblyReportedProgress = 4;
+function assemblyFormatBytes(value){
+  const bytes = Number(value) || 0;
+  if(bytes < 1024) return bytes + ' B';
+  if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
+function assemblyEmit(type, progress, stage, extra = {}){
+  if(window.parent === window) return;
+  const value = Math.max(0, Math.min(100, Number(progress) || 0));
+  if(type === 'assembly-progress') assemblyReportedProgress = Math.max(assemblyReportedProgress, value);
+  window.parent.postMessage({type, level: ASSEMBLY_LEVEL, progress: Math.round(type === 'assembly-progress' ? assemblyReportedProgress : value), stage, ...extra}, location.origin);
+}
+function assemblyByteGroup(base, span, label){
+  const items = new Map();
+  return (key, loaded, total, stage = label) => {
+    const item = items.get(key) || {loaded:0,total:0};
+    item.loaded = Math.max(0, Number(loaded) || 0);
+    item.total = Math.max(0, Number(total) || 0);
+    items.set(key, item);
+    const totalBytes = [...items.values()].reduce((sum, entry) => sum + entry.total, 0);
+    const loadedBytes = [...items.values()].reduce((sum, entry) => sum + Math.min(entry.loaded, entry.total || entry.loaded), 0);
+    const ratio = totalBytes ? loadedBytes / totalBytes : 0;
+    assemblyEmit('assembly-progress', base + ratio * span, stage + '  ' + assemblyFormatBytes(loadedBytes) + (totalBytes ? ' / ' + assemblyFormatBytes(totalBytes) : ''), {loaded: loadedBytes, total: totalBytes});
+  };
+}
+async function assemblyFetchBuffer(url, onProgress){
+  const response = await fetch(url, {cache:'force-cache'});
+  if(!response.ok) throw Error('资源加载失败 ' + response.status + ' ' + url);
+  const total = Number(response.headers.get('content-length')) || 0;
+  if(!response.body){
+    const buffer = await response.arrayBuffer();
+    onProgress?.(buffer.byteLength, total || buffer.byteLength);
+    return {buffer, total: total || buffer.byteLength};
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let loaded = 0;
+  while(true){
+    const part = await reader.read();
+    if(part.done) break;
+    chunks.push(part.value);
+    loaded += part.value.byteLength;
+    onProgress?.(loaded, total);
+  }
+  const merged = new Uint8Array(loaded);
+  let offset = 0;
+  for(const chunk of chunks){ merged.set(chunk, offset); offset += chunk.byteLength; }
+  onProgress?.(loaded, total || loaded);
+  return {buffer: merged.buffer, total: total || loaded};
+}
+function assemblyWaitForImage(image){
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = () => { if(settled) return; settled = true; resolve(image); };
+    if(image.complete){ Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish); return; }
+    image.addEventListener('load', () => Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish), {once:true});
+    image.addEventListener('error', finish, {once:true});
+    window.setTimeout(finish, 12000);
+  });
+}
+function assemblyWaitForMedia(media){
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = () => { if(settled) return; settled = true; resolve(media); };
+    if(media.readyState >= 2){ finish(); return; }
+    media.addEventListener('canplay', finish, {once:true});
+    media.addEventListener('loadeddata', finish, {once:true});
+    media.addEventListener('error', finish, {once:true});
+    window.setTimeout(finish, 15000);
+    media.load();
+  });
+}
+async function assemblyLoadImage(selector, url, report, sceneBackground = false){
+  const result = await assemblyFetchBuffer(url, report);
+  const objectUrl = URL.createObjectURL(new Blob([result.buffer], {type:'image/png'}));
+  if(sceneBackground) document.body.style.setProperty('--assembly-scene-bg', 'url("' + objectUrl + '")');
+  const image = sceneBackground ? null : document.querySelector(selector);
+  if(image){ image.src = objectUrl; await assemblyWaitForImage(image); }
+  return result;
+}
+async function assemblyLoadAudio(audio, url, report){
+  const result = await assemblyFetchBuffer(url, report);
+  const objectUrl = URL.createObjectURL(new Blob([result.buffer], {type:'audio/mpeg'}));
+  audio.src = objectUrl;
+  audio.preload = 'auto';
+  await assemblyWaitForMedia(audio);
+  return result;
+}
+assemblyEmit('assembly-progress', 4, '正在载入第二关脚本');
+const assemblyImageReport = assemblyByteGroup(6, 12, '正在准备首屏图片');
+const openingImagesReady = Promise.all([
+  assemblyLoadImage('.opening-logo', 'l02_assets/author-logo.png', (loaded,total)=>assemblyImageReport('logo',loaded,total), false),
+  assemblyLoadImage('.opening-wordmark', 'l02_assets/author-wordmark.png', (loaded,total)=>assemblyImageReport('wordmark',loaded,total), false),
+  assemblyLoadImage('body', 'l02_assets/scene-bg.png', (loaded,total)=>assemblyImageReport('scene',loaded,total), true)
+]).then(result => { assemblyEmit('assembly-progress', 18, '首屏图片准备完成'); return result; });
 const steps = [
   {title:'左履带总成', short:'左履带', icon:'track', desc:'把左履带拖到左边亮亮的点点。', nodes:['track_L']},
   {title:'右履带总成', short:'右履带', icon:'track', desc:'把右履带放到右边亮亮的点点。', nodes:['track_R']},
@@ -258,9 +355,12 @@ const stepVoiceLines = [
   '铲斗油缸，装好啦！',
   '门门装好啦！'
 ];
-const bgAudio = new Audio('audio/background.mp3');
+const bgAudio = new Audio();
 bgAudio.loop = true;
+bgAudio.preload = 'auto';
 bgAudio.volume = .18;
+const assemblyAudioReport = assemblyByteGroup(18, 10, '正在准备背景音乐');
+const bgAudioReady = assemblyLoadAudio(bgAudio, 'l02_audio/score.mp3', (loaded,total)=>assemblyAudioReport('music',loaded,total)).then(() => { assemblyEmit('assembly-progress', 28, '背景音乐准备完成'); return true; });
 const completeAudio = $('win') || new Audio('audio/complete.mp3');
 completeAudio.preload = 'auto';
 completeAudio.volume = .5;
@@ -1475,8 +1575,25 @@ loader.load('game_ready/tracked_excavator_tevy_LOD0_REALISTIC.glb',(gltf)=>{
   $('assetStat')?.remove?.();
   toast('模型已加载，按住左履带按钮并拖到主体上的发光组装点。');
   scheduleDetailedYard();
-},undefined,(err)=>{
+  assemblyEmit('assembly-progress', 91, '正在整理挖掘机装配节点');
+  Promise.all([openingImagesReady, bgAudioReady]).then(() => {
+    assemblyEmit('assembly-progress', 97, '正在准备首帧场景');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      assemblyEmit('assembly-progress', 100, '关卡准备完成');
+      assemblyEmit('assembly-ready', 100, '关卡准备完成');
+    }));
+  }).catch((error) => {
+    console.error(error);
+    assemblyEmit('assembly-error', assemblyReportedProgress, '首屏资源准备失败，请重新加载');
+  });
+},(xhr)=>{
+  const loaded = Number(xhr?.loaded) || 0;
+  const total = Number(xhr?.total) || 0;
+  const ratio = total ? Math.max(0, Math.min(1, loaded / total)) : 0;
+  assemblyEmit('assembly-progress', 30 + ratio * 58, '正在下载挖掘机模型  ' + assemblyFormatBytes(loaded) + (total ? ' / ' + assemblyFormatBytes(total) : ''), {resource:'tracked_excavator_tevy_LOD0_REALISTIC.glb', loaded, total});
+},(err)=>{
   console.error(err);
+  assemblyEmit('assembly-error', assemblyReportedProgress, '挖掘机模型加载失败，请检查网络或资源路径');
   toast('模型加载失败，请检查 game_ready 文件路径。');
   $('promptLine').textContent = '模型加载失败，请检查资源目录。';
 });
