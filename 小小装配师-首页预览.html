@@ -27,7 +27,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
 .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:20px 2px 0}.step{position:relative;display:flex;align-items:center;gap:11px;padding:14px 18px 14px 0;color:#afd4d8;font-size:12px}.step:not(:last-child):after{content:"";position:absolute;left:22px;right:0;top:25px;height:1px;background:linear-gradient(90deg,#5cfde288,#5cfde222)}.step b{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;border:1px solid #5cfde266;background:#0d3344;color:#d8fffa;font-size:14px}.step span{position:relative;z-index:1;padding-right:14px;background:var(--ink)}.step strong{display:block;color:#efffff;margin-bottom:3px}.foot{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-top:36px;padding-top:18px;border-top:1px solid #b7f9ef22;color:#89b7bd;font-size:12px}.foot b{color:#c9fff5;font-weight:700}.preview-note{color:#ffe08a}
 @media(max-width:1050px){.levels{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding:30px 25px}.hero-art{min-height:190px;grid-row:1}.hero-copy{grid-row:2}.levels{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}.step:not(:last-child):after{display:none}.step{padding-right:0}.foot{align-items:flex-start;flex-direction:column}}
-@media(max-width:520px){.wrap{width:min(100% - 24px,1160px);padding-top:18px}header{margin-bottom:25px}.preview-badge{display:none}.author-badge{padding:8px 10px}.hero{border-radius:22px;padding:25px 18px}.hero h2{font-size:43px}.hero-actions{flex-wrap:wrap}.hero-art{min-height:155px}.mascot-stage{min-height:165px}.mascot-rig{width:min(230px,84%)}.section-head{align-items:flex-start;flex-direction:column;gap:5px;margin-top:32px}}
+@media(max-width:520px){.wrap{width:min(100% - 24px,1160px);padding-top:18px}header{margin-bottom:25px}.preview-badge{display:none}.author-badge{padding:8px 10px}.hero{border-radius:22px;padding:25px 18px}.hero h2{font-size:43px}.hero-actions{flex-wrap:wrap}.hero-art{min-height:155px}.mascot-stage{min-height:165px}.mascot-rig{width:min(230px,84%)}.mascot-bubble{top:-8%;left:50%;width:210px;padding:10px 12px;font-size:12px;transform:translateX(-5%) scale(.9);transform-origin:left top}.section-head{align-items:flex-start;flex-direction:column;gap:5px;margin-top:32px}}
+.sound-toggle{min-width:140px;cursor:pointer}.sound-toggle[aria-pressed="false"]{color:#bdd7dc;border-color:#b7f9ef44;background:#0e3a4b99;box-shadow:0 8px 20px #0004,inset 0 1px #dfffff22}.mascot-bubble{position:absolute;z-index:3;top:-20%;left:52%;width:min(238px,62%);padding:13px 15px;border:1px solid #5cfde2aa;border-radius:18px 18px 18px 6px;background:linear-gradient(135deg,#efffffe8,#c9fff5e8);color:#0a3140;font-size:14px;font-weight:900;line-height:1.45;text-align:center;box-shadow:0 12px 26px #0005,0 0 26px #5cfde244;animation:bubble-float 4.6s ease-in-out infinite}.mascot-bubble:after{content:"";position:absolute;left:18px;bottom:-12px;width:20px;height:20px;background:#c9fff5e8;border-right:1px solid #5cfde2aa;border-bottom:1px solid #5cfde2aa;transform:skew(-22deg) rotate(28deg);box-shadow:6px 6px 10px #0002}.mascot-bubble p{position:relative;z-index:1;margin:0}@keyframes bubble-float{0%,100%{transform:translateY(3px)}50%{transform:translateY(-6px)}}
 .game-loading{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 42%,#174859dd 0%,#061522f5 62%,#061522 100%);backdrop-filter:blur(8px);opacity:1;visibility:visible;transition:opacity .42s ease,visibility 0s linear 0s;pointer-events:auto}
 .game-loading.is-hidden{opacity:0;visibility:hidden;transition:opacity .42s ease,visibility 0s linear .42s;pointer-events:none}
 .game-loading-card{width:min(460px,calc(100vw - 40px));padding:28px 30px 25px;border:1px solid #b7f9ef44;border-radius:24px;background:linear-gradient(145deg,#0c2b3bed,#0a1d2df2);box-shadow:0 24px 70px #0008,inset 0 1px #e9ffff25,0 0 45px #5cfde21a;text-align:center}
@@ -47,6 +48,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
 </style>
 </head>
 <body>
+<audio id="home-theme" preload="metadata" loop aria-hidden="true"><source src="assets/audio/home_theme.mp3" type="audio/mpeg"><source src="assets/audio/home_theme.wav" type="audio/wav"></audio>
+<audio id="home-welcome" preload="metadata" aria-hidden="true"><source src="assets/audio/welcome_wanghongsyuan.mp3" type="audio/mpeg"><source src="assets/audio/welcome_wanghongsyuan.wav" type="audio/wav"></audio>
 <main class="wrap">
   <header>
     <div class="brand"><div class="brand-mark"><img src="游戏的LOGO文件.png" alt="小小装配师 LOGO"></div><div><h1>小小装配师</h1><p>总装工厂 · 装配任务大厅</p></div></div>
@@ -59,9 +62,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
       <h2>把每一台<br><em>亲手装起来</em></h2>
        <p>从理想 L9 Livis、履带挖掘机到摩托车，每个装配任务都能独立游玩。想装哪一台就选哪一台，随时进入 3D 工坊。</p>
       <div class="feature-row"><span>装配任务大厅</span><span>自由选择任务</span><span>分步引导</span></div>
-      <div class="hero-actions"><a class="primary" href="#levels">选择任务&nbsp; ↓</a><button class="fullscreen-cta" id="home-fullscreen" type="button" aria-label="进入全屏体验" aria-pressed="false" title="进入全屏体验"><span aria-hidden="true">⛶</span><span>全屏体验</span></button></div>
+      <div class="hero-actions"><a class="primary" href="#levels">选择任务&nbsp; ↓</a><button class="fullscreen-cta" id="home-fullscreen" type="button" aria-label="进入全屏体验" aria-pressed="false" title="进入全屏体验"><span aria-hidden="true">⛶</span><span>全屏体验</span></button><button class="secondary sound-toggle" id="home-sound-toggle" type="button" aria-label="关闭首页声音" aria-pressed="true" title="关闭首页声音"><span aria-hidden="true">🔊</span><span>声音开启</span></button></div>
     </div>
-    <div class="hero-art" aria-label="会挥手的理想同学玩偶"><div class="mascot-stage"><span class="mascot-spark one">✦</span><span class="mascot-spark two">✦</span><span class="mascot-spark three">✦</span><div class="mascot-rig"><img class="mascot" src="理想同学玩偶-双眼版.png" alt="会挥手的理想同学玩偶"></div></div></div>
+    <div class="hero-art" aria-label="会挥手的理想同学玩偶"><div class="mascot-stage"><span class="mascot-spark one">✦</span><span class="mascot-spark two">✦</span><span class="mascot-spark three">✦</span><div class="mascot-bubble" role="status" aria-label="理想同学欢迎词"><p>小朋友，欢迎来到小小装配师！</p></div><div class="mascot-rig"><img class="mascot" src="理想同学玩偶-双眼版.png" alt="会挥手的理想同学玩偶"></div></div></div>
   </section>
 
   <div class="section-head" id="levels"><div><h3>选择装配任务</h3><p>每一关都可以独立游玩，想玩哪一关由你决定。</p></div><p class="preview-note">自由选择 · 进度互不关联</p></div>
@@ -112,6 +115,77 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
 </section>
 <script>
   (() => {
+    const homeTheme = document.getElementById("home-theme");
+    const homeWelcome = document.getElementById("home-welcome");
+    const soundToggle = document.getElementById("home-sound-toggle");
+    const welcomeKey = "assembly-home-welcome-v2";
+    const audioKey = "assembly-home-audio-v1";
+    const uiAudio = {
+      primary: "assets/audio/ui_primary_click.mp3",
+      click: "assets/audio/ui_click.mp3",
+      card: "assets/audio/ui_card_select.mp3"
+    };
+    let homeAudioEnabled = true;
+    let homeAudioUnlocked = false;
+    try { homeAudioEnabled = localStorage.getItem(audioKey) !== "off"; } catch {}
+    const syncAudioToggle = () => {
+      if (!soundToggle) return;
+      soundToggle.setAttribute("aria-pressed", String(homeAudioEnabled));
+      soundToggle.setAttribute("aria-label", homeAudioEnabled ? "关闭首页声音" : "开启首页声音");
+      soundToggle.title = homeAudioEnabled ? "关闭首页声音" : "开启首页声音";
+      const label = soundToggle.querySelector("span:last-child");
+      if (label) label.textContent = homeAudioEnabled ? "声音开启" : "声音关闭";
+      const icon = soundToggle.querySelector("span:first-child");
+      if (icon) icon.textContent = homeAudioEnabled ? "🔊" : "🔇";
+    };
+    const playUiSound = kind => {
+      if (!homeAudioEnabled || document.body.classList.contains("playing")) return;
+      const clip = new Audio(uiAudio[kind] || uiAudio.click);
+      clip.volume = kind === "primary" ? .5 : kind === "card" ? .42 : .3;
+      clip.play().catch(() => {});
+    };
+    const startHomeMusic = () => {
+      if (!homeAudioEnabled || !homeAudioUnlocked || !homeTheme || document.body.classList.contains("playing")) return;
+      homeTheme.volume = .18;
+      homeTheme.play().catch(() => {});
+    };
+    const playWelcomeOnce = () => {
+      if (!homeAudioEnabled || !homeAudioUnlocked || !homeWelcome || document.body.classList.contains("playing")) return;
+      let hasWelcomed = false;
+      try { hasWelcomed = localStorage.getItem(welcomeKey) === "1"; } catch {}
+      if (hasWelcomed) return;
+      try { localStorage.setItem(welcomeKey, "1"); } catch {}
+      homeWelcome.currentTime = 0;
+      homeWelcome.volume = .78;
+      homeWelcome.play().catch(() => {});
+    };
+    const unlockHomeAudio = () => {
+      homeAudioUnlocked = true;
+      startHomeMusic();
+      playWelcomeOnce();
+    };
+    syncAudioToggle();
+    document.addEventListener("pointerdown", unlockHomeAudio, { once: true, passive: true });
+    document.addEventListener("click", event => {
+      const target = event.target.closest("button, a, .level");
+      if (!target || document.body.classList.contains("playing")) return;
+      if (target.matches(".level")) playUiSound("card");
+      else if (target.matches(".primary") || target.id === "home-fullscreen") playUiSound("primary");
+      else playUiSound("click");
+    }, true);
+    soundToggle?.addEventListener("click", event => {
+      event.stopPropagation();
+      homeAudioEnabled = !homeAudioEnabled;
+      try { localStorage.setItem(audioKey, homeAudioEnabled ? "on" : "off"); } catch {}
+      if (homeAudioEnabled) {
+        homeAudioUnlocked = true;
+        startHomeMusic();
+      } else {
+        homeTheme?.pause();
+        homeWelcome?.pause();
+      }
+      syncAudioToggle();
+    });
     const fullscreenButton = document.getElementById("home-fullscreen");
     const syncFullscreen = () => {
       const active = Boolean(document.fullscreenElement);
@@ -237,15 +311,18 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
       if (!level) {
         loadingTarget = "";
         loadingToken++;
-        window.clearInterval(loadingTimer);
+        window.clearInterval(window.loadingTimer);
         window.clearTimeout(loadingFallbackTimer);
         loading.classList.add("is-hidden");
         document.body.classList.remove("playing");
         home.hidden = false;
         shell.hidden = true;
         frame.removeAttribute("src");
+        startHomeMusic();
         return;
       }
+      homeTheme?.pause();
+      homeWelcome?.pause();
       document.body.classList.add("playing");
       home.hidden = true;
       shell.hidden = false;
