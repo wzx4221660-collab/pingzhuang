@@ -135,7 +135,7 @@ body.clear header,body.clear #right,body.clear #rail,body.clear #deck,body.clear
  .tile{width:22%}
 }
 @media(max-width:360px){#rail button{min-width:3.77em}#brand>b{display:none}#focus{gap:.23em}#tabs button{padding:.54em .48em}}
-body:before{content:"";position:absolute;inset:-5px;background:center/cover no-repeat url(l02_assets/scene-bg.png);filter:blur(2.9px);transition:opacity .5s;opacity:.94}
+body:before{content:"";position:absolute;inset:-5px;background:center/cover no-repeat var(--assembly-scene-bg, none);filter:blur(2.9px);transition:opacity .5s;opacity:.94}
 body.inspect:before{opacity:.075}
 body #view{background:linear-gradient(#05254b78,transparent 19%,transparent 72%,#0a3d625e 90%,#0c345681)}
 #brand{background:#0e3455d6;padding:.42em 1.4em .42em .56em;border-radius:1.8em;border:1px solid #fff7}
@@ -269,7 +269,7 @@ body.studio.inspect:before{opacity:.42}
   <div class="opening-actions"><button id="enterGame" class="opening-cta"><b>开始装配</b><span>进入第二关</span><strong>→</strong></button><button id="fullscreenOpen" class="opening-fullscreen" aria-label="进入全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>全屏体验</span><small>沉浸装配</small></button></div>
   <small class="opening-tip">建议使用鼠标拖拽旋转车身，滚轮缩放视角</small>
  </div>
- <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" src="l02_assets/author-logo.png" alt="电驱蚊香 LOGO"><img class="opening-wordmark" src="l02_assets/author-wordmark.png" alt="作者·电驱蚊香"></div>
+ <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" data-assembly-src="l02_assets/author-logo.png" alt="电驱蚊香 LOGO"><img class="opening-wordmark" data-assembly-src="l02_assets/author-wordmark.png" alt="作者·电驱蚊香"></div>
  <div class="opening-corner">ASSEMBLY<br><b>02</b></div>
 </section>
 <header>
@@ -295,18 +295,8 @@ body.studio.inspect:before{opacity:.42}
 <div id="toast" role="status"></div>
 <div id="photo" class="panel" hidden><button id="back">返回装配</button><div class="separator"></div><button id="angle">整车</button><button id="lightset">日光</button><button id="doors">全开</button><button id="snap">保存高清图</button></div>
 <div id="dialog" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><b id="award">★ ★ ★</b><h2 id="title"></h2><div id="copy"></div><div id="buttons"></div></section></div>
-<input id="recordings" type="file" accept="audio/*" multiple hidden><audio id="score" loop preload="none" src="l02_audio/score.mp3"></audio><audio id="cue"></audio><div id="spark"></div>
+<input id="recordings" type="file" accept="audio/*" multiple hidden><audio id="score" loop preload="none" data-assembly-src="l02_audio/score.mp3"></audio><audio id="cue"></audio><div id="spark"></div>
 <div id="error" hidden>请用开启图形加速、支持 WebGL 2 的 Chrome 或 Edge 打开此游戏。</div>
 <audio id="win" preload="none" src="l02_audio/win.mp3"></audio>
-<script>requestAnimationFrame(()=>{if(window.parent!==window)window.parent.postMessage({type:"assembly-ready",level:"2"},location.origin)});</script><script type="module" src="tools/tevy_level2_runtime.js?v=scene9"></script></body></html>
-
-
-
-
-
-
-
-
-
-
+<script type="module" src="tools/tevy_level2_runtime.js?v=real-progress-1"></script></body></html>
 
