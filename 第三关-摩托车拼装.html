@@ -271,7 +271,7 @@ body.studio.inspect:before{opacity:.42}
   <div class="opening-actions"><button id="enterGame" class="opening-cta"><b>开始装配</b><span>进入摩托车拼装</span><strong>→</strong></button><button id="fullscreenOpen" class="opening-fullscreen" aria-label="进入全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>全屏体验</span><small>沉浸装配</small></button></div>
   <small class="opening-tip">建议使用鼠标拖拽旋转车身，滚轮缩放视角</small>
  </div>
- <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" src="l03_assets/author-logo.png" alt="电驱蚊香 LOGO"><img class="opening-wordmark" src="l03_assets/author-wordmark.png" alt="作者·电驱蚊香"></div>
+ <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" data-assembly-src="l03_assets/author-logo.png" alt="电驱蚊香 LOGO"><img class="opening-wordmark" data-assembly-src="l03_assets/author-wordmark.png" alt="作者·电驱蚊香"></div>
  <div class="opening-corner">ASSEMBLY<br><b>03</b></div>
 </section>
 <header>
@@ -296,7 +296,7 @@ body.studio.inspect:before{opacity:.42}
 <div id="toast" role="status"></div>
 <div id="photo" class="panel" hidden><button id="back">返回装配</button><div class="separator"></div><button id="angle">整车</button><button id="lightset">日光</button><button id="doors">总装检查</button><button id="snap">保存高清图</button></div>
 <div id="dialog" hidden><section role="dialog" aria-modal="true" aria-labelledby="title"><b id="award">★ ★ ★</b><h2 id="title"></h2><div id="copy"></div><div id="buttons"></div></section></div>
-<input id="recordings" type="file" accept="audio/*" multiple hidden><audio id="score" loop preload="none" src="l03_audio/score.mp3"></audio><audio id="cue"></audio><div id="spark"></div>
+<input id="recordings" type="file" accept="audio/*" multiple hidden><audio id="score" loop preload="none" data-assembly-src="l03_audio/score.mp3"></audio><audio id="cue"></audio><div id="spark"></div>
 <div id="error" hidden>请用开启图形加速、支持 WebGL 2 的 Chrome 或 Edge 打开此游戏。</div>
 <audio id="win" preload="none" src="l03_audio/win.mp3"></audio>
 <script>const scriptLines=[
@@ -3437,14 +3437,32 @@ $('horn').onclick=()=>{
  notice('嘀嘀！')
 };
 window.addEventListener('resize',resize);mountGuide();studioMode(0,false);resize();sync();openingStart=performance.now();openingPose={yaw,pitch,dist,target:target.clone()};render(performance.now());
+const ASSEMBLY_LEVEL = '3';
+let assemblyReportedProgress = 4;
+function assemblyFormatBytes(value){ const bytes = Number(value) || 0; if(bytes < 1024) return bytes + ' B'; if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'; return (bytes / 1024 / 1024).toFixed(2) + ' MB'; }
+function assemblyEmit(type, progress, stage, extra = {}){ if(window.parent === window) return; const value = Math.max(0, Math.min(100, Number(progress) || 0)); if(type === 'assembly-progress') assemblyReportedProgress = Math.max(assemblyReportedProgress, value); window.parent.postMessage({type, level:ASSEMBLY_LEVEL, progress:Math.round(type === 'assembly-progress' ? assemblyReportedProgress : value), stage, ...extra}, location.origin); }
+function assemblyByteGroup(base, span, label){ const items = new Map(); return (key, loaded, total, stage = label) => { const item = items.get(key) || {loaded:0,total:0}; item.loaded = Math.max(0, Number(loaded) || 0); item.total = Math.max(0, Number(total) || 0); items.set(key,item); const totalBytes=[...items.values()].reduce((sum,e)=>sum+e.total,0); const loadedBytes=[...items.values()].reduce((sum,e)=>sum+Math.min(e.loaded,e.total||e.loaded),0); const ratio=totalBytes?loadedBytes/totalBytes:0; assemblyEmit('assembly-progress',base+ratio*span,stage+'  '+assemblyFormatBytes(loadedBytes)+(totalBytes?' / '+assemblyFormatBytes(totalBytes):''),{loaded:loadedBytes,total:totalBytes}); }; }
+async function assemblyFetchBuffer(url,onProgress){ const response=await fetch(url,{cache:'force-cache'}); if(!response.ok) throw Error('资源加载失败 '+response.status+' '+url); const total=Number(response.headers.get('content-length'))||0; if(!response.body){const buffer=await response.arrayBuffer();onProgress?.(buffer.byteLength,total||buffer.byteLength);return {buffer,total:total||buffer.byteLength};} const reader=response.body.getReader(),chunks=[];let loaded=0;while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;onProgress?.(loaded,total);}const merged=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength;}onProgress?.(loaded,total||loaded);return {buffer:merged.buffer,total:total||loaded}; }
+function assemblyWaitForImage(image){ return new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(image)};if(image.complete){Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish);return}image.addEventListener('load',()=>Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish),{once:true});image.addEventListener('error',finish,{once:true});window.setTimeout(finish,12000);}); }
+function assemblyWaitForMedia(media){ return new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(media)};if(media.readyState>=2){finish();return}media.addEventListener('canplay',finish,{once:true});media.addEventListener('loadeddata',finish,{once:true});media.addEventListener('error',finish,{once:true});window.setTimeout(finish,15000);media.load();}); }
+async function assemblyLoadImage(selector,url,report){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:'image/png'}));const image=document.querySelector(selector);if(image){image.src=objectUrl;await assemblyWaitForImage(image)}return result;}
+async function assemblyLoadAudio(audio,url,report){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:'audio/mpeg'}));audio.src=objectUrl;audio.preload='auto';await assemblyWaitForMedia(audio);return result;}
+assemblyEmit('assembly-progress',4,'正在载入第三关脚本');
+const assemblyImageReport=assemblyByteGroup(6,10,'正在准备首屏图片');
+const openingImagesReady=Promise.all([assemblyLoadImage('.opening-logo','l03_assets/author-logo.png',(loaded,total)=>assemblyImageReport('logo',loaded,total)),assemblyLoadImage('.opening-wordmark','l03_assets/author-wordmark.png',(loaded,total)=>assemblyImageReport('wordmark',loaded,total))]).then(result=>{assemblyEmit('assembly-progress',16,'首屏图片准备完成');return result;});
+const assemblyAudioReport=assemblyByteGroup(16,9,'正在准备背景音乐');
+const scoreAudio=document.getElementById('score');
+const scoreAudioReady=scoreAudio?assemblyLoadAudio(scoreAudio,'l03_audio/score.mp3',(loaded,total)=>assemblyAudioReport('music',loaded,total)).then(()=>{assemblyEmit('assembly-progress',25,'背景音乐准备完成');return true;}):Promise.resolve(true);
+
 // Runtime replacement for the procedural L9 scene with the 40-piece MEGA GLB.
 async function ensureMeshoptDecoder(){
    if(window.MeshoptDecoder)return window.MeshoptDecoder;
    if(!window.__meshoptDecoderPromise){window.__meshoptDecoderPromise=new Promise((resolve,reject)=>{const tag=document.createElement('script');tag.src='meshopt_decoder.js';tag.onload=()=>window.MeshoptDecoder?resolve(window.MeshoptDecoder):reject(Error('MeshoptDecoder global missing'));tag.onerror=()=>reject(Error('MeshoptDecoder download failed'));document.head.appendChild(tag)})}
    return window.__meshoptDecoderPromise;
  }
- async function loadMegaGLB(url,mode='parts'){
-  const buf=await fetch(url,{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error('MEGA GLB '+r.status);return r.arrayBuffer()});
+ async function loadMegaGLB(url,mode='parts',onProgress=()=>{}){
+  const response=await assemblyFetchBuffer(url,onProgress);
+  const buf=response.buffer;
   const dv=new DataView(buf),jsonLen=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jsonLen)));
   const binStart=20+jsonLen+8, compSize={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}, compType={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}, ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16};
   const decodedViews=new Map();
@@ -3613,7 +3631,8 @@ async function installH2RGLB(){
   try{
      // 首屏只解析摩托车本体。维修房间和缩略图移到空闲时段，避免阻塞进入关卡。
      let src;
-     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=meshopt-1','h2r');window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.warn('Meshopt 主模型不可用，回退未压缩 GLB',meshoptErr);window.__h2rAssetMode='fallback';document.documentElement.dataset.h2rAssetMode='fallback';src=await loadMegaGLB('Ninja_H2R_Level03_Game.glb','h2r')}
+     const reportH2R=(loaded,total)=>{const ratio=total?Math.max(0,Math.min(1,loaded/total)):0;assemblyEmit('assembly-progress',25+ratio*62,'正在下载摩托车模型  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'Ninja_H2R_Level03_Game_Meshopt.glb',loaded,total});};
+     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=meshopt-1','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.warn('Meshopt 主模型不可用，回退未压缩 GLB',meshoptErr);assemblyEmit('assembly-progress',25,'正在切换摩托车模型版本');window.__h2rAssetMode='fallback';document.documentElement.dataset.h2rAssetMode='fallback';src=await loadMegaGLB('Ninja_H2R_Level03_Game.glb','h2r',(loaded,total)=>{const ratio=total?Math.max(0,Math.min(1,loaded/total)):0;assemblyEmit('assembly-progress',25+ratio*62,'正在下载备用摩托车模型  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'Ninja_H2R_Level03_Game.glb',loaded,total});})}
      const defer=(fn,ms=420)=>{'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:ms}):setTimeout(fn,ms)};
     if(!src.length)throw Error('摩托车 GLB没有可装配节点');
     window.h2rMode=true;document.body.classList.add('trackParking');car.clear();core.visible=false;topCab.visible=false;arm.visible=false;car.visible=true;stands.visible=false;floor.visible=false;factory.visible=false;
@@ -3725,58 +3744,14 @@ async function installH2RGLB(){
     document.title='小小装配师 3D · 摩托车拼装';
     const h2rLensBase=updateLenses;updateLenses=function(){try{h2rLensBase()}catch(e){}};
     sync();showGuide(true);
-  }catch(e){console.error(e);notice('摩托车模型加载失败，请用本地服务器打开此HTML')}
+    assemblyEmit('assembly-progress',91,'正在整理摩托车装配节点');
+    await Promise.all([openingImagesReady,scoreAudioReady]);
+    assemblyEmit('assembly-progress',97,'正在准备首帧场景');
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    assemblyEmit('assembly-progress',100,'关卡准备完成');
+    assemblyEmit('assembly-ready',100,'关卡准备完成');
+  }catch(e){console.error(e);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车核心资源加载失败，请重新加载');notice('摩托车模型加载失败，请用本地服务器打开此HTML');throw e;}
 }
 window.h2rInstallPromise=installH2RGLB();
-
-if(window.parent!==window)requestAnimationFrame(()=>window.parent.postMessage({type:"assembly-ready",level:"3"},location.origin));</script></body></html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+</script></body></html>
 
