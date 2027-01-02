@@ -135,7 +135,7 @@ body.clear header,body.clear #right,body.clear #rail,body.clear #deck,body.clear
  .tile{width:22%}
 }
 @media(max-width:360px){#rail button{min-width:3.77em}#brand>b{display:none}#focus{gap:.23em}#tabs button{padding:.54em .48em}}
-body:before{content:"";position:absolute;inset:-5px;background:center/cover no-repeat url(l03_assets/background.png);filter:blur(2.9px);transition:opacity .5s;opacity:.94}
+body:before{content:"";position:absolute;inset:-5px;background:center/cover no-repeat url(l03_assets/background.webp);filter:blur(2.9px);transition:opacity .5s;opacity:.94}
 body.inspect:before{opacity:.075}
 body #view{background:linear-gradient(#05254b78,transparent 19%,transparent 72%,#0a3d625e 90%,#0c345681)}
 #brand{background:#0e3455d6;padding:.42em 1.4em .42em .56em;border-radius:1.8em;border:1px solid #fff7}
@@ -271,7 +271,7 @@ body.studio.inspect:before{opacity:.42}
   <div class="opening-actions"><button id="enterGame" class="opening-cta"><b>开始装配</b><span>进入摩托车拼装</span><strong>→</strong></button><button id="fullscreenOpen" class="opening-fullscreen" aria-label="进入全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>全屏体验</span><small>沉浸装配</small></button></div>
   <small class="opening-tip">建议使用鼠标拖拽旋转车身，滚轮缩放视角</small>
  </div>
- <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" data-assembly-src="l03_assets/author-logo.png" alt="电驱蚊香 LOGO"><img class="opening-wordmark" data-assembly-src="l03_assets/author-wordmark.png" alt="作者·电驱蚊香"></div>
+ <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" data-assembly-src="l03_assets/author-logo.webp" alt="电驱蚊香 LOGO"><img class="opening-wordmark" data-assembly-src="l03_assets/author-wordmark.webp" alt="作者·电驱蚊香"></div>
  <div class="opening-corner">ASSEMBLY<br><b>03</b></div>
 </section>
 <header>
@@ -301,7 +301,7 @@ body.studio.inspect:before{opacity:.42}
 <audio id="win" preload="none" src="l03_audio/win.mp3"></audio>
 <script>const scriptLines=[
  '先装前轮，轮子要放正哦！','再装后轮，摩托车就站稳啦！','先装绿色车架，像骨头一样。','装上前叉，车把就能转啦！','把后摇臂和后避震装好。','把两个前刹车盘对齐。','把后刹车和链条对好。','装上四缸发动机，动力来啦！','接好增压器和进气口。','装上散热器，给发动机降温。','四根排气管要排整齐。','装好黑色整流罩。','装上碳纤维小翼片。','放好油箱、仪表和风挡。','装上尾壳，车尾完成啦！','接好刹车管和小线缆。','拧紧螺栓，贴好小标志。','完成了，一起看看摩托车吧'
-];const voiceData=["voice_l03_01.wav","voice_l03_02.wav","voice_l03_05.wav","voice_l03_06.wav","voice_l03_07.wav","voice_l03_03.wav","voice_l03_04.wav","voice_l03_08.wav","voice_l03_09.wav","voice_l03_10.wav","voice_l03_11.wav","voice_l03_12.wav","voice_l03_13.wav","voice_l03_14.wav","voice_l03_15.wav","voice_l03_16.wav","voice_l03_17.wav?v=8fb4a643","voice_l03_18.wav?v=082facbd"];const icons=["l03_assets/icon_01.webp","l03_assets/icon_02.webp","l03_assets/icon_03.webp","l03_assets/icon_04.webp","l03_assets/icon_05.webp","l03_assets/icon_06.webp","l03_assets/icon_07.webp","l03_assets/icon_08.webp","l03_assets/icon_09.webp","l03_assets/icon_10.webp","l03_assets/icon_11.webp","l03_assets/icon_12.webp","l03_assets/icon_13.webp","l03_assets/icon_14.webp","l03_assets/icon_15.webp","l03_assets/icon_16.webp","l03_assets/icon_17.webp","l03_assets/icon_18.webp","l03_assets/icon_19.webp","l03_assets/icon_20.webp","l03_assets/icon_21.webp","l03_assets/icon_22.webp","l03_assets/icon_23.webp","l03_assets/icon_24.webp","l03_assets/icon_25.webp","l03_assets/icon_26.webp","l03_assets/icon_27.webp","l03_assets/icon_28.webp","l03_assets/icon_29.webp","l03_assets/icon_30.webp","l03_assets/icon_31.webp","l03_assets/icon_32.webp","l03_assets/icon_33.webp","l03_assets/icon_34.webp","l03_assets/icon_35.webp","l03_assets/icon_36.webp","l03_assets/icon_37.webp","l03_assets/icon_38.webp","l03_assets/icon_39.webp","l03_assets/icon_40.webp"];
+];const voiceData=["voice_l03_01.mp3","voice_l03_02.mp3","voice_l03_05.mp3","voice_l03_06.mp3","voice_l03_07.mp3","voice_l03_03.mp3","voice_l03_04.mp3","voice_l03_08.mp3","voice_l03_09.mp3","voice_l03_10.mp3","voice_l03_11.mp3","voice_l03_12.mp3","voice_l03_13.mp3","voice_l03_14.mp3","voice_l03_15.mp3","voice_l03_16.mp3","voice_l03_17.mp3?v=8fb4a643","voice_l03_18.mp3?v=082facbd"];const icons=["l03_assets/icon_01.webp","l03_assets/icon_02.webp","l03_assets/icon_03.webp","l03_assets/icon_04.webp","l03_assets/icon_05.webp","l03_assets/icon_06.webp","l03_assets/icon_07.webp","l03_assets/icon_08.webp","l03_assets/icon_09.webp","l03_assets/icon_10.webp","l03_assets/icon_11.webp","l03_assets/icon_12.webp","l03_assets/icon_13.webp","l03_assets/icon_14.webp","l03_assets/icon_15.webp","l03_assets/icon_16.webp","l03_assets/icon_17.webp","l03_assets/icon_18.webp","l03_assets/icon_19.webp","l03_assets/icon_20.webp","l03_assets/icon_21.webp","l03_assets/icon_22.webp","l03_assets/icon_23.webp","l03_assets/icon_24.webp","l03_assets/icon_25.webp","l03_assets/icon_26.webp","l03_assets/icon_27.webp","l03_assets/icon_28.webp","l03_assets/icon_29.webp","l03_assets/icon_30.webp","l03_assets/icon_31.webp","l03_assets/icon_32.webp","l03_assets/icon_33.webp","l03_assets/icon_34.webp","l03_assets/icon_35.webp","l03_assets/icon_36.webp","l03_assets/icon_37.webp","l03_assets/icon_38.webp","l03_assets/icon_39.webp","l03_assets/icon_40.webp"];
 /*The MIT License
 
 Copyright © 2010-2024 three.js authors
@@ -2864,6 +2864,7 @@ function scoreState(){
  $('music').title=$('music').ariaLabel=musicOn?'关闭背景音乐':'开启背景音乐';
  bg.volume=cue.paused?.77:.16;
  if(!musicOn||document.hidden){bg.pause();return}
+ if(heardGesture&&!bg.src){bg.src='l03_audio/score.mp3';bg.load()}
  if(heardGesture&&bg.paused)bg.play().catch(()=>{})
 }
 function speakH2R(text){
@@ -3445,14 +3446,15 @@ function assemblyByteGroup(base, span, label){ const items = new Map(); return (
 async function assemblyFetchBuffer(url,onProgress){ const response=await fetch(url,{cache:'force-cache'}); if(!response.ok) throw Error('资源加载失败 '+response.status+' '+url); const total=Number(response.headers.get('content-length'))||0; if(!response.body){const buffer=await response.arrayBuffer();onProgress?.(buffer.byteLength,total||buffer.byteLength);return {buffer,total:total||buffer.byteLength};} const reader=response.body.getReader(),chunks=[];let loaded=0;while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;onProgress?.(loaded,total);}const merged=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength;}onProgress?.(loaded,total||loaded);return {buffer:merged.buffer,total:total||loaded}; }
 function assemblyWaitForImage(image){ return new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(image)};if(image.complete){Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish);return}image.addEventListener('load',()=>Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish),{once:true});image.addEventListener('error',finish,{once:true});window.setTimeout(finish,12000);}); }
 function assemblyWaitForMedia(media){ return new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(media)};if(media.readyState>=2){finish();return}media.addEventListener('canplay',finish,{once:true});media.addEventListener('loadeddata',finish,{once:true});media.addEventListener('error',finish,{once:true});window.setTimeout(finish,15000);media.load();}); }
-async function assemblyLoadImage(selector,url,report){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:'image/png'}));const image=document.querySelector(selector);if(image){image.src=objectUrl;await assemblyWaitForImage(image)}return result;}
+function assemblyImageMime(url){const clean=String(url||'').split('?')[0].toLowerCase();if(clean.endsWith('.webp'))return 'image/webp';if(clean.endsWith('.jpg')||clean.endsWith('.jpeg'))return 'image/jpeg';return 'image/png';}
+async function assemblyLoadImage(selector,url,report){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:assemblyImageMime(url)}));const image=document.querySelector(selector);if(image){image.src=objectUrl;await assemblyWaitForImage(image)}return result;}
 async function assemblyLoadAudio(audio,url,report){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:'audio/mpeg'}));audio.src=objectUrl;audio.preload='auto';await assemblyWaitForMedia(audio);return result;}
 assemblyEmit('assembly-progress',4,'正在载入第三关脚本');
 const assemblyImageReport=assemblyByteGroup(6,10,'正在准备首屏图片');
-const openingImagesReady=Promise.all([assemblyLoadImage('.opening-logo','l03_assets/author-logo.png',(loaded,total)=>assemblyImageReport('logo',loaded,total)),assemblyLoadImage('.opening-wordmark','l03_assets/author-wordmark.png',(loaded,total)=>assemblyImageReport('wordmark',loaded,total))]).then(result=>{assemblyEmit('assembly-progress',16,'首屏图片准备完成');return result;});
+const openingImagesReady=Promise.all([assemblyLoadImage('.opening-logo','l03_assets/author-logo.webp',(loaded,total)=>assemblyImageReport('logo',loaded,total)),assemblyLoadImage('.opening-wordmark','l03_assets/author-wordmark.webp',(loaded,total)=>assemblyImageReport('wordmark',loaded,total))]).then(result=>{assemblyEmit('assembly-progress',16,'首屏图片准备完成');return result;});
 const assemblyAudioReport=assemblyByteGroup(16,9,'正在准备背景音乐');
 const scoreAudio=document.getElementById('score');
-const scoreAudioReady=scoreAudio?assemblyLoadAudio(scoreAudio,'l03_audio/score.mp3',(loaded,total)=>assemblyAudioReport('music',loaded,total)).then(()=>{assemblyEmit('assembly-progress',25,'背景音乐准备完成');return true;}):Promise.resolve(true);
+const scoreAudioReady=Promise.resolve(true);
 
 // Runtime replacement for the procedural L9 scene with the 40-piece MEGA GLB.
 async function ensureMeshoptDecoder(){
@@ -3462,7 +3464,7 @@ async function ensureMeshoptDecoder(){
  }
  async function loadMegaGLB(url,mode='parts',onProgress=()=>{}){
   const response=await assemblyFetchBuffer(url,onProgress);
-  const buf=response.buffer;
+  const buf=response.buffer; assemblyEmit('assembly-progress',88,'摩托车模型下载完成，正在解析压缩模型');
   const dv=new DataView(buf),jsonLen=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jsonLen)));
   const binStart=20+jsonLen+8, compSize={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}, compType={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}, ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16};
   const decodedViews=new Map();
@@ -3532,6 +3534,7 @@ async function ensureMeshoptDecoder(){
   const bareHidden=new Set(['cbox_l','cbox_r','flap_220v','glovebox','rod_cover_l','rod_cover_r','seat_1l','seat_1r','seat_2l_rail','seat_2r_rail','seat_2l','seat_2r','shutter','vanity_l','vanity_r','visor_l_rod','visor_r_rod','wiper_l','wiper_r']);
   const bareMaterial=/^body · (underbody|steel|dark_metal|metal_(bronze|dark|satin)|satin_metal|paint_inner|plastic_dark|frit_black|rubber) ·/;
   function walkTrans(idx,out,bare=false){const n=json.nodes[idx],name=n.name||'';if(bare&&name!=='body'&&!bareMaterial.test(name))return;if(bare&&bareHidden.has(name))return;const g=new T.Group();g.name=name;if(n.matrix){g.applyMatrix4(new T.Matrix4().fromArray(n.matrix))}else{if(n.translation)g.position.fromArray(n.translation);if(n.rotation)g.quaternion.fromArray(n.rotation);if(n.scale)g.scale.fromArray(n.scale)}out.add(g);if(n.mesh!==undefined)g.add(meshRaw(n.mesh));for(const c of n.children||[])walkTrans(c,g,bare)}
+  assemblyEmit('assembly-progress',93,'摩托车模型解析完成，正在整理装配节点');
   return roots.map(({n,i})=>{const g=new T.Group();g.name=n.name;const body=(n.children||[]).find(c=>json.nodes[c]?.name==='body');if(mode==='bare'){walkTrans(body===undefined?i:body,g,true)}else if(mode?.startsWith('base')){walkTrans(body===undefined?i:body,g)}else if(/^MEGA_P(?:05|06|07|08|09|10|14|15|16|17|18|23|24|31|32|33|34|35|36|37|38|39|40)_/.test(n.name)){for(const c of n.children||[])walkHigh(c,[0,0,0],g)}else if(/^MEGA_P04_/.test(n.name)){walkHigh(i,[0,-0.42,0],g)}else walk(i,new T.Matrix4(),g);return g});
 }
 
@@ -3632,7 +3635,7 @@ async function installH2RGLB(){
      // 首屏只解析摩托车本体。维修房间和缩略图移到空闲时段，避免阻塞进入关卡。
      let src;
      const reportH2R=(loaded,total)=>{const ratio=total?Math.max(0,Math.min(1,loaded/total)):0;assemblyEmit('assembly-progress',25+ratio*62,'正在下载摩托车模型  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'Ninja_H2R_Level03_Game_Meshopt.glb',loaded,total});};
-     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=meshopt-1','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.warn('Meshopt 主模型不可用，回退未压缩 GLB',meshoptErr);assemblyEmit('assembly-progress',25,'正在切换摩托车模型版本');window.__h2rAssetMode='fallback';document.documentElement.dataset.h2rAssetMode='fallback';src=await loadMegaGLB('Ninja_H2R_Level03_Game.glb','h2r',(loaded,total)=>{const ratio=total?Math.max(0,Math.min(1,loaded/total)):0;assemblyEmit('assembly-progress',25+ratio*62,'正在下载备用摩托车模型  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'Ninja_H2R_Level03_Game.glb',loaded,total});})}
+     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=meshopt-1','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.error('Meshopt 摩托车模型加载失败',meshoptErr);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车模型加载失败，请刷新重试');throw meshoptErr}
      const defer=(fn,ms=420)=>{'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:ms}):setTimeout(fn,ms)};
     if(!src.length)throw Error('摩托车 GLB没有可装配节点');
     window.h2rMode=true;document.body.classList.add('trackParking');car.clear();core.visible=false;topCab.visible=false;arm.visible=false;car.visible=true;stands.visible=false;floor.visible=false;factory.visible=false;
@@ -3745,7 +3748,7 @@ async function installH2RGLB(){
     const h2rLensBase=updateLenses;updateLenses=function(){try{h2rLensBase()}catch(e){}};
     sync();showGuide(true);
     assemblyEmit('assembly-progress',91,'正在整理摩托车装配节点');
-    await Promise.all([openingImagesReady,scoreAudioReady]);
+    await openingImagesReady;
     assemblyEmit('assembly-progress',97,'正在准备首帧场景');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     assemblyEmit('assembly-progress',100,'关卡准备完成');
