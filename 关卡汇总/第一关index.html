@@ -269,7 +269,7 @@ body.studio.inspect:before{opacity:.42}
   <div class="opening-actions"><button id="enterGame" class="opening-cta"><b>开始装配</b><span>进入第一关</span><strong>→</strong></button><button id="fullscreenOpen" class="opening-fullscreen" aria-label="进入全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>全屏体验</span><small>沉浸装配</small></button></div>
   <small class="opening-tip">建议使用鼠标拖拽旋转车身，滚轮缩放视角</small>
  </div>
- <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" data-assembly-src="l01_assets/author-logo.png" alt="电驱蚊香 LOGO"><img class="opening-wordmark" data-assembly-src="l01_assets/author-wordmark.png" alt="作者·电驱蚊香"></div>
+ <div class="opening-brand" aria-label="作者电驱蚊香"><img class="opening-logo" data-assembly-src="l01_assets/author-logo.webp" alt="电驱蚊香 LOGO"><img class="opening-wordmark" data-assembly-src="l01_assets/author-wordmark.webp" alt="作者·电驱蚊香"></div>
  <div class="opening-corner">ASSEMBLY<br><b>01</b></div>
 </section>
 <header>
@@ -2898,6 +2898,7 @@ function scoreState(){
  $('music').title=$('music').ariaLabel=musicOn?'关闭背景音乐':'开启背景音乐';
  bg.volume=cue.paused?.77:.16;
  if(!musicOn||document.hidden){bg.pause();return}
+ if(heardGesture&&!bg.src){bg.src='l01_audio/score.mp3';bg.load()}
  if(heardGesture&&bg.paused)bg.play().catch(()=>{})
 }
 function readGuide(step,again=false){
@@ -3465,13 +3466,14 @@ function assemblyByteGroup(base,span,label){ const items=new Map(); return (key,
 async function assemblyFetchBuffer(url,onProgress){const response=await fetch(url,{cache:'force-cache'});if(!response.ok)throw Error('资源加载失败 '+response.status+' '+url);const total=Number(response.headers.get('content-length'))||0;if(!response.body){const buffer=await response.arrayBuffer();onProgress?.(buffer.byteLength,total||buffer.byteLength);return {buffer,total:total||buffer.byteLength};}const reader=response.body.getReader(),chunks=[];let loaded=0;while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);loaded+=part.value.byteLength;onProgress?.(loaded,total);}const merged=new Uint8Array(loaded);let offset=0;for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength;}onProgress?.(loaded,total||loaded);return {buffer:merged.buffer,total:total||loaded};}
 function assemblyWaitForImage(image){return new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(image)};if(image.complete){Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish);return}image.addEventListener('load',()=>Promise.resolve(image.decode?.()).catch(()=>{}).finally(finish),{once:true});image.addEventListener('error',finish,{once:true});window.setTimeout(finish,12000);});}
 function assemblyWaitForMedia(media){return new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve(media)};if(media.readyState>=2){finish();return}media.addEventListener('canplay',finish,{once:true});media.addEventListener('loadeddata',finish,{once:true});media.addEventListener('error',finish,{once:true});window.setTimeout(finish,15000);media.load();});}
-async function assemblyLoadImage(selector,url,report,sceneBackground=false){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:'image/png'}));if(sceneBackground)document.body.style.setProperty('--assembly-scene-bg','url("'+objectUrl+'")');const image=sceneBackground?null:document.querySelector(selector);if(image){image.src=objectUrl;await assemblyWaitForImage(image)}return result;}
+function assemblyImageMime(url){const clean=String(url||'').split('?')[0].toLowerCase();if(clean.endsWith('.webp'))return 'image/webp';if(clean.endsWith('.jpg')||clean.endsWith('.jpeg'))return 'image/jpeg';return 'image/png';}
+async function assemblyLoadImage(selector,url,report,sceneBackground=false){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:assemblyImageMime(url)}));if(sceneBackground)document.body.style.setProperty('--assembly-scene-bg','url("'+objectUrl+'")');const image=sceneBackground?null:document.querySelector(selector);if(image){image.src=objectUrl;await assemblyWaitForImage(image)}return result;}
 async function assemblyLoadAudio(audio,url,report){const result=await assemblyFetchBuffer(url,report);const objectUrl=URL.createObjectURL(new Blob([result.buffer],{type:'audio/mpeg'}));audio.src=objectUrl;audio.preload='auto';await assemblyWaitForMedia(audio);return result;}
 assemblyEmit('assembly-progress',4,'正在载入第一关脚本');
 const assemblyCoreReport=assemblyByteGroup(8,80,'正在下载第一关核心资源');
-const openingImagesReady=Promise.all([assemblyLoadImage('.opening-logo','l01_assets/author-logo.png',(loaded,total)=>assemblyCoreReport('logo',loaded,total)),assemblyLoadImage('.opening-wordmark','l01_assets/author-wordmark.png',(loaded,total)=>assemblyCoreReport('wordmark',loaded,total)),assemblyLoadImage('body','l01_assets/scene-bg.png',(loaded,total)=>assemblyCoreReport('scene',loaded,total),true)]);
+const openingImagesReady=Promise.all([assemblyLoadImage('.opening-logo','l01_assets/author-logo.webp',(loaded,total)=>assemblyCoreReport('logo',loaded,total)),assemblyLoadImage('.opening-wordmark','l01_assets/author-wordmark.webp',(loaded,total)=>assemblyCoreReport('wordmark',loaded,total)),assemblyLoadImage('body','l01_assets/scene-bg.webp',(loaded,total)=>assemblyCoreReport('scene',loaded,total),true)]);
 const scoreAudio=document.getElementById('score');
-const scoreAudioReady=scoreAudio?assemblyLoadAudio(scoreAudio,'l01_audio/score.mp3',(loaded,total)=>assemblyCoreReport('music',loaded,total)):Promise.resolve(true);
-Promise.all([openingImagesReady,scoreAudioReady]).then(()=>{assemblyEmit('assembly-progress',94,'正在准备第一关首帧场景');requestAnimationFrame(()=>requestAnimationFrame(()=>{assemblyEmit('assembly-progress',100,'关卡准备完成');assemblyEmit('assembly-ready',100,'关卡准备完成');}));}).catch(error=>{console.error(error);assemblyEmit('assembly-error',assemblyReportedProgress,'第一关核心资源加载失败，请重新加载');});
+const scoreAudioReady=Promise.resolve(true);
+openingImagesReady.then(()=>{assemblyEmit('assembly-progress',94,'正在准备第一关首帧场景');requestAnimationFrame(()=>requestAnimationFrame(()=>{assemblyEmit('assembly-progress',100,'关卡准备完成');assemblyEmit('assembly-ready',100,'关卡准备完成');}));}).catch(error=>{console.error(error);assemblyEmit('assembly-error',assemblyReportedProgress,'第一关核心资源加载失败，请重新加载');});
 </script></body></html>
 
