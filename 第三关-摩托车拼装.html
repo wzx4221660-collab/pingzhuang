@@ -3653,7 +3653,7 @@ async function installH2RGLB(){
      // 首屏只解析摩托车本体。维修房间和缩略图移到空闲时段，避免阻塞进入关卡。
      let src;
      const reportH2R=(loaded,total)=>{const ratio=total?Math.max(0,Math.min(1,loaded/total)):0;assemblyEmit('assembly-progress',25+ratio*62,'正在下载摩托车模型  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'Ninja_H2R_Level03_Game_Meshopt.glb',loaded,total});};
-     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=lod1-meshopt-1','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.error('Meshopt 摩托车模型加载失败',meshoptErr);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车模型加载失败，请刷新重试');throw meshoptErr}
+     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=sub1mb-quality-2','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.error('Meshopt 摩托车模型加载失败',meshoptErr);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车模型加载失败，请刷新重试');throw meshoptErr}
      const defer=(fn,ms=420)=>{'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:ms}):setTimeout(fn,ms)};
     if(!src.length)throw Error('摩托车 GLB没有可装配节点');
     window.h2rMode=true;document.body.classList.add('trackParking');car.clear();core.visible=false;topCab.visible=false;arm.visible=false;car.visible=true;stands.visible=false;floor.visible=false;factory.visible=false;
@@ -3777,6 +3777,8 @@ async function installH2RGLB(){
 }
 window.h2rInstallPromise=installH2RGLB();
 </script></body></html>
+
+
 
 
 
