@@ -79,9 +79,10 @@ function assemblyWaitForMedia(media){
     media.load();
   });
 }
+function assemblyImageMime(url){const clean=String(url||'').split('?')[0].toLowerCase();if(clean.endsWith('.webp'))return 'image/webp';if(clean.endsWith('.jpg')||clean.endsWith('.jpeg'))return 'image/jpeg';return 'image/png';}
 async function assemblyLoadImage(selector, url, report, sceneBackground = false){
   const result = await assemblyFetchBuffer(url, report);
-  const objectUrl = URL.createObjectURL(new Blob([result.buffer], {type:'image/png'}));
+  const objectUrl = URL.createObjectURL(new Blob([result.buffer], {type:assemblyImageMime(url)}));
   if(sceneBackground) document.body.style.setProperty('--assembly-scene-bg', 'url("' + objectUrl + '")');
   const image = sceneBackground ? null : document.querySelector(selector);
   if(image){ image.src = objectUrl; await assemblyWaitForImage(image); }
@@ -98,9 +99,9 @@ async function assemblyLoadAudio(audio, url, report){
 assemblyEmit('assembly-progress', 4, '正在载入第二关脚本');
 const assemblyImageReport = assemblyByteGroup(6, 12, '正在准备首屏图片');
 const openingImagesReady = Promise.all([
-  assemblyLoadImage('.opening-logo', 'l02_assets/author-logo.png', (loaded,total)=>assemblyImageReport('logo',loaded,total), false),
-  assemblyLoadImage('.opening-wordmark', 'l02_assets/author-wordmark.png', (loaded,total)=>assemblyImageReport('wordmark',loaded,total), false),
-  assemblyLoadImage('body', 'l02_assets/scene-bg.png', (loaded,total)=>assemblyImageReport('scene',loaded,total), true)
+  assemblyLoadImage('.opening-logo', 'l02_assets/author-logo.webp', (loaded,total)=>assemblyImageReport('logo',loaded,total), false),
+  assemblyLoadImage('.opening-wordmark', 'l02_assets/author-wordmark.webp', (loaded,total)=>assemblyImageReport('wordmark',loaded,total), false),
+  assemblyLoadImage('body', 'l02_assets/scene-bg.webp', (loaded,total)=>assemblyImageReport('scene',loaded,total), true)
 ]).then(result => { assemblyEmit('assembly-progress', 18, '首屏图片准备完成'); return result; });
 const steps = [
   {title:'左履带总成', short:'左履带', icon:'track', desc:'把左履带拖到左边亮亮的点点。', nodes:['track_L']},
@@ -357,10 +358,11 @@ const stepVoiceLines = [
 ];
 const bgAudio = new Audio();
 bgAudio.loop = true;
-bgAudio.preload = 'auto';
+bgAudio.preload = 'none';
 bgAudio.volume = .18;
 const assemblyAudioReport = assemblyByteGroup(18, 10, '正在准备背景音乐');
-const bgAudioReady = assemblyLoadAudio(bgAudio, 'l02_audio/score.mp3', (loaded,total)=>assemblyAudioReport('music',loaded,total)).then(() => { assemblyEmit('assembly-progress', 28, '背景音乐准备完成'); return true; });
+let bgAudioReady = Promise.resolve(true);
+let bgAudioLoaded = false;
 const completeAudio = $('win') || new Audio('audio/complete.mp3');
 completeAudio.preload = 'auto';
 completeAudio.volume = .5;
@@ -368,30 +370,30 @@ const level2VoiceAudio = new Audio();
 level2VoiceAudio.preload = 'auto';
 level2VoiceAudio.volume = .94;
 const level2VoiceMap = new Map([
-  ['左履带，拖这里！ 按住小零件，拖过来！','audio/level2_voice/level2_01_normal.wav'],
-  ['右履带，放这里！ 按住小零件，拖过来！','audio/level2_voice/level2_02_normal.wav'],
-  ['车身放上去，咔哒！ 按住小零件，拖过来！','audio/level2_voice/level2_03_normal.wav'],
-  ['动臂来啦，对准点点！ 按住小零件，拖过来！','audio/level2_voice/level2_04_normal.wav'],
-  ['斗杆放这里！ 按住小零件，拖过来！','audio/level2_voice/level2_05_normal.wav'],
-  ['铲斗装上去！ 按住小零件，拖过来！','audio/level2_voice/level2_06_normal.wav'],
-  ['大油缸，装好啦！ 按住小零件，拖过来！','audio/level2_voice/level2_07_normal.wav'],
-  ['小油缸，放这里！ 按住小零件，拖过来！','audio/level2_voice/level2_08_normal.wav'],
-  ['铲斗油缸，装好啦！ 按住小零件，拖过来！','audio/level2_voice/level2_09_normal.wav'],
-  ['门门装好啦！ 按住小零件，拖过来！','audio/level2_voice/level2_10_normal.wav'],
-  ['左履带，拖这里！ 放手就好！','audio/level2_voice/level2_01_drop.wav'],
-  ['右履带，放这里！ 放手就好！','audio/level2_voice/level2_02_drop.wav'],
-  ['车身放上去，咔哒！ 放手就好！','audio/level2_voice/level2_03_drop.wav'],
-  ['动臂来啦，对准点点！ 放手就好！','audio/level2_voice/level2_04_drop.wav'],
-  ['斗杆放这里！ 放手就好！','audio/level2_voice/level2_05_drop.wav'],
-  ['铲斗装上去！ 放手就好！','audio/level2_voice/level2_06_drop.wav'],
-  ['大油缸，装好啦！ 放手就好！','audio/level2_voice/level2_07_drop.wav'],
-  ['小油缸，放这里！ 放手就好！','audio/level2_voice/level2_08_drop.wav'],
-  ['铲斗油缸，装好啦！ 放手就好！','audio/level2_voice/level2_09_drop.wav'],
-  ['门门装好啦！ 放手就好！','audio/level2_voice/level2_10_drop.wav'],
-  ['装好啦！现在可以拖右边的小滑杆了。','audio/level2_voice/level2_complete.wav'],
-  ['装好啦！拖右边的小滑杆，让挖掘机动起来！','audio/level2_voice/level2_prompt_complete.wav'],
-  ['拖右边的小滑杆，挖掘机动起来！','audio/level2_voice/level2_guide_complete.wav'],
-  ['挖掘机鸣笛，准备开始作业。','audio/level2_voice/level2_horn.wav']
+  ['左履带，拖这里！ 按住小零件，拖过来！','audio/level2_voice/level2_01_normal.mp3'],
+  ['右履带，放这里！ 按住小零件，拖过来！','audio/level2_voice/level2_02_normal.mp3'],
+  ['车身放上去，咔哒！ 按住小零件，拖过来！','audio/level2_voice/level2_03_normal.mp3'],
+  ['动臂来啦，对准点点！ 按住小零件，拖过来！','audio/level2_voice/level2_04_normal.mp3'],
+  ['斗杆放这里！ 按住小零件，拖过来！','audio/level2_voice/level2_05_normal.mp3'],
+  ['铲斗装上去！ 按住小零件，拖过来！','audio/level2_voice/level2_06_normal.mp3'],
+  ['大油缸，装好啦！ 按住小零件，拖过来！','audio/level2_voice/level2_07_normal.mp3'],
+  ['小油缸，放这里！ 按住小零件，拖过来！','audio/level2_voice/level2_08_normal.mp3'],
+  ['铲斗油缸，装好啦！ 按住小零件，拖过来！','audio/level2_voice/level2_09_normal.mp3'],
+  ['门门装好啦！ 按住小零件，拖过来！','audio/level2_voice/level2_10_normal.mp3'],
+  ['左履带，拖这里！ 放手就好！','audio/level2_voice/level2_01_drop.mp3'],
+  ['右履带，放这里！ 放手就好！','audio/level2_voice/level2_02_drop.mp3'],
+  ['车身放上去，咔哒！ 放手就好！','audio/level2_voice/level2_03_drop.mp3'],
+  ['动臂来啦，对准点点！ 放手就好！','audio/level2_voice/level2_04_drop.mp3'],
+  ['斗杆放这里！ 放手就好！','audio/level2_voice/level2_05_drop.mp3'],
+  ['铲斗装上去！ 放手就好！','audio/level2_voice/level2_06_drop.mp3'],
+  ['大油缸，装好啦！ 放手就好！','audio/level2_voice/level2_07_drop.mp3'],
+  ['小油缸，放这里！ 放手就好！','audio/level2_voice/level2_08_drop.mp3'],
+  ['铲斗油缸，装好啦！ 放手就好！','audio/level2_voice/level2_09_drop.mp3'],
+  ['门门装好啦！ 放手就好！','audio/level2_voice/level2_10_drop.mp3'],
+  ['装好啦！现在可以拖右边的小滑杆了。','audio/level2_voice/level2_complete.mp3'],
+  ['装好啦！拖右边的小滑杆，让挖掘机动起来！','audio/level2_voice/level2_prompt_complete.mp3'],
+  ['拖右边的小滑杆，挖掘机动起来！','audio/level2_voice/level2_guide_complete.mp3'],
+  ['挖掘机鸣笛，准备开始作业。','audio/level2_voice/level2_horn.mp3']
 ]);
 const spokenVoiceLines = new Set();
 function speakLine(text){
@@ -418,6 +420,7 @@ function speakLine(text){
 }
 function startWorkshopAudio(){
   speechReady = true;
+  if(!bgAudioLoaded){ bgAudioLoaded = true; bgAudio.src = 'l02_audio/score.mp3'; bgAudio.load(); }
   if(musicEnabled) bgAudio.play().catch(()=>{});
 }
 
@@ -1359,7 +1362,7 @@ $('angle')?.addEventListener('click',()=>{frameModel();toast('已切换整车视
 $('lightset')?.addEventListener('click',()=>{lightWarm=!lightWarm;key.color.set(lightWarm?0xffd49a:0x9ec8ff);toast(lightWarm?'已切换日光。':'已切换冷光。');});
 $('doors')?.addEventListener('click',()=>{const door=partMap.get('door_cab');if(door)door.visible=!door.visible;toast('已切换驾驶室门展示。');});
 $('snap')?.addEventListener('click',()=>toast('高清图保存功能已准备，可使用浏览器截图保存当前画面。'));
-$('room').addEventListener('click',()=>{constructionVisible=!constructionVisible; ground.visible=constructionVisible; yard.visible=constructionVisible; if(detailedYardRoot) detailedYardRoot.visible=constructionVisible; toast(constructionVisible?'已显示建筑工地院子。':'已隐藏建筑工地院子。');});
+$('room').addEventListener('click',()=>{constructionVisible=!constructionVisible; ground.visible=constructionVisible; yard.visible=constructionVisible; if(constructionVisible&&!detailedYardRoot) loadDetailedYard(); if(detailedYardRoot) detailedYardRoot.visible=constructionVisible; toast(constructionVisible?'已显示建筑工地院子。':'已隐藏建筑工地院子。');});
 $('close').addEventListener('click',()=>{$('focus').hidden=true;});
 $('level2').addEventListener('click',()=>toast('当前已经是第二关。'));
 $('dialog').addEventListener('click',(e)=>{if(e.target === $('dialog')) closeDialog();});
@@ -1442,8 +1445,8 @@ yardLoader.setMeshoptDecoder(MeshoptDecoder);
   });
  };
  const scheduleDetailedYard = () => {
-  if('requestIdleCallback' in window) requestIdleCallback(loadDetailedYard,{timeout:1800});
-  else setTimeout(loadDetailedYard,1200);
+  if('requestIdleCallback' in window) requestIdleCallback(loadDetailedYard);
+  else setTimeout(loadDetailedYard,2500);
  };
 const materialTextureCache = new Map();
 function makeExcavatorTexture(kind){
@@ -1574,9 +1577,9 @@ loader.load('game_ready/tracked_excavator_tevy_LOD0_REALISTIC.glb',(gltf)=>{
   if(qaMode) setTimeout(runInternalQa,700);
   $('assetStat')?.remove?.();
   toast('模型已加载，按住左履带按钮并拖到主体上的发光组装点。');
-  scheduleDetailedYard();
+
   assemblyEmit('assembly-progress', 91, '正在整理挖掘机装配节点');
-  Promise.all([openingImagesReady, bgAudioReady]).then(() => {
+  openingImagesReady.then(() => {
     assemblyEmit('assembly-progress', 97, '正在准备首帧场景');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       assemblyEmit('assembly-progress', 100, '关卡准备完成');
