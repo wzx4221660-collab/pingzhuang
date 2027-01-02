@@ -492,7 +492,7 @@ const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.89;scene.environmentIntensity=.78;
 function studio(){
-  const w=1024,h=512,pix=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat;
+  const w=512,h=256,pix=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat;
   const lobe=(t,w)=>Math.exp(-((t/w)**2));
   for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++){
     let t=i/w*tau-pi,alt=(j/h-.5)*pi,x=c(t)*c(alt),z=s(t)*c(alt),y=s(alt);
@@ -3464,15 +3464,16 @@ async function ensureMeshoptDecoder(){
  }
  async function loadMegaGLB(url,mode='parts',onProgress=()=>{}){
   const response=await assemblyFetchBuffer(url,onProgress);
-  const buf=response.buffer; assemblyEmit('assembly-progress',88,'摩托车模型下载完成，正在解析压缩模型');
+  const buf=response.buffer; if(mode==='h2r')assemblyEmit('assembly-progress',88,'摩托车模型下载完成，正在解析压缩模型');
   const dv=new DataView(buf),jsonLen=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jsonLen)));
   const binStart=20+jsonLen+8, compSize={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}, compType={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}, ncomp={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16};
   const decodedViews=new Map();
   if(json.extensionsUsed?.includes('EXT_meshopt_compression')){const decoder=await ensureMeshoptDecoder();await decoder.ready;for(let bi=0;bi<(json.bufferViews||[]).length;bi++){const ext=json.bufferViews[bi]?.extensions?.EXT_meshopt_compression;if(!ext)continue;const count=ext.count,stride=ext.byteStride,src=new Uint8Array(buf,binStart+(ext.byteOffset||0),ext.byteLength),dst=new Uint8Array(count*stride),status=decoder.decodeGltfBuffer(dst,count,stride,src,ext.mode||'ATTRIBUTES',ext.filter||'NONE');if(status!==0&&status!==undefined)throw Error('Meshopt decode failed '+status);decodedViews.set(bi,{dv:new DataView(dst.buffer),stride})}}
   const valueCache=new Map();
+  const valueArray={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
   function values(ai){
     if(valueCache.has(ai))return valueCache.get(ai);
-    const a=json.accessors[ai],bv=json.bufferViews[a.bufferView],decoded=decodedViews.get(a.bufferView),nc=ncomp[a.type],cs=compSize[a.componentType],stride=decoded?decoded.stride:(bv.byteStride||nc*cs),base=decoded?(a.byteOffset||0):binStart+(bv.byteOffset||0)+(a.byteOffset||0),source=decoded?decoded.dv:dv,out=new Array(a.count*nc),read=compType[a.componentType];
+    const a=json.accessors[ai],bv=json.bufferViews[a.bufferView],decoded=decodedViews.get(a.bufferView),nc=ncomp[a.type],cs=compSize[a.componentType],stride=decoded?decoded.stride:(bv.byteStride||nc*cs),base=decoded?(a.byteOffset||0):binStart+(bv.byteOffset||0)+(a.byteOffset||0),source=decoded?decoded.dv:dv,out=new (valueArray[a.componentType]||Float32Array)(a.count*nc),read=compType[a.componentType];
     for(let i=0;i<a.count;i++)for(let k=0;k<nc;k++)out[i*nc+k]=source[read](base+i*stride+k*cs,true);
     const result={a,nc,out};valueCache.set(ai,result);return result;
   }
@@ -3630,12 +3631,29 @@ async function buildPartIcons(items){
     cam.position.copy(eye);cam.lookAt(0,0,0);cam.updateProjectionMatrix();thumbRenderer.render(thumbScene,cam);icons[i]=canvas.toDataURL('image/png');thumbScene.remove(holder);
   }  thumbRenderer.dispose()
 }
+async function installH2REnvironment(){
+  const reportEnv=(loaded,total)=>{assemblyEmit('assembly-progress',100,'正在载入赛车场停车区环境  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'l03_assets/track_parking_env.glb',loaded,total});};
+  try{
+    const roomSrc=await loadMegaGLB('l03_assets/track_parking_env.glb?rev=parking-env-2','room',reportEnv);
+    if(!roomSrc.length)throw Error('停车区环境没有可用节点');
+    const envRoot=group(scene);envRoot.name='trackParkingEnvironment';roomSrc.forEach(node=>envRoot.add(node));
+    envRoot.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.frustumCulled=true}});
+    envRoot.visible=true;envRoot.updateMatrixWorld(true);
+    const proceduralRoom=scene.getObjectByName('repairRoomRoot');if(proceduralRoom)proceduralRoom.visible=false;
+    window.h2rEnvironmentMode='glb';document.documentElement.dataset.h2rEnvironmentMode='glb';
+    assemblyEmit('assembly-progress',100,'赛车场停车区环境已加载',{resource:'l03_assets/track_parking_env.glb'});
+  }catch(error){
+    console.warn('停车区环境模型加载失败，继续使用轻量程序化环境',error);
+    window.h2rEnvironmentMode='procedural';document.documentElement.dataset.h2rEnvironmentMode='procedural';
+    assemblyEmit('assembly-progress',100,'停车区使用轻量备用环境');
+  }
+}
 async function installH2RGLB(){
   try{
      // 首屏只解析摩托车本体。维修房间和缩略图移到空闲时段，避免阻塞进入关卡。
      let src;
      const reportH2R=(loaded,total)=>{const ratio=total?Math.max(0,Math.min(1,loaded/total)):0;assemblyEmit('assembly-progress',25+ratio*62,'正在下载摩托车模型  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'Ninja_H2R_Level03_Game_Meshopt.glb',loaded,total});};
-     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=meshopt-1','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.error('Meshopt 摩托车模型加载失败',meshoptErr);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车模型加载失败，请刷新重试');throw meshoptErr}
+     try{src=await loadMegaGLB('Ninja_H2R_Level03_Game_Meshopt.glb?rev=lod1-meshopt-1','h2r',reportH2R);window.__h2rAssetMode='meshopt';document.documentElement.dataset.h2rAssetMode='meshopt'}catch(meshoptErr){console.error('Meshopt 摩托车模型加载失败',meshoptErr);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车模型加载失败，请刷新重试');throw meshoptErr}
      const defer=(fn,ms=420)=>{'requestIdleCallback' in window?requestIdleCallback(fn,{timeout:ms}):setTimeout(fn,ms)};
     if(!src.length)throw Error('摩托车 GLB没有可装配节点');
     window.h2rMode=true;document.body.classList.add('trackParking');car.clear();core.visible=false;topCab.visible=false;arm.visible=false;car.visible=true;stands.visible=false;floor.visible=false;factory.visible=false;
@@ -3753,8 +3771,12 @@ async function installH2RGLB(){
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     assemblyEmit('assembly-progress',100,'关卡准备完成');
     assemblyEmit('assembly-ready',100,'关卡准备完成');
+    const startParkingEnvironment=()=>{window.h2rEnvironmentPromise=installH2REnvironment();};
+    if('requestIdleCallback' in window)requestIdleCallback(startParkingEnvironment,{timeout:650});else setTimeout(startParkingEnvironment,180);
   }catch(e){console.error(e);assemblyEmit('assembly-error',assemblyReportedProgress,'摩托车核心资源加载失败，请重新加载');notice('摩托车模型加载失败，请用本地服务器打开此HTML');throw e;}
 }
 window.h2rInstallPromise=installH2RGLB();
 </script></body></html>
+
+
 
