@@ -1375,7 +1375,7 @@ yardLoader.setMeshoptDecoder(MeshoptDecoder);
  const loadDetailedYard = () => {
   if(yardLoading || detailedYardRoot) return;
   yardLoading = true;
-  yardLoader.load('game_ready/tracked_excavator_tevy_yard_realistic.glb',(gltf)=>{
+  yardLoader.load('game_ready/tracked_excavator_tevy_yard_optimized.glb?rev=yard-optimized-1',(gltf)=>{
   detailedYardRoot = gltf.scene;
   detailedYardRoot.name = 'construction-yard-realistic';
   // The yard was authored in Blender with Y as the ground-up axis. GLTF's
@@ -1397,8 +1397,11 @@ yardLoader.setMeshoptDecoder(MeshoptDecoder);
     // grounded warehouse, containers, lamps, pallets and pipes.
     if(/^SM_YARD_(Cable|Scaffold_|Rail|Grass_Clumps|Pipe|Lamp_)/.test(node.name)){ node.visible = false; return; }
     if(/Base_Slab|Service_Apron|Concrete_Joint|Lane_Line/.test(node.name)){ node.visible = false; return; }
-    node.castShadow = true;
+    // The yard is static scenery. Receiving light keeps the materials grounded
+    // while skipping shadow-map submission reduces the first interactive frame.
+    node.castShadow = false;
     node.receiveShadow = true;
+    node.frustumCulled = true;
     const materials = Array.isArray(node.material) ? node.material : [node.material];
     for(const mat of materials){
       if(!mat) continue;
@@ -1438,14 +1441,22 @@ yardLoader.setMeshoptDecoder(MeshoptDecoder);
   const yardBounds = new THREE.Box3().setFromObject(detailedYardRoot);
   let visibleYardMeshes = 0;
   detailedYardRoot.traverse((node)=>{ if(node.isMesh && node.visible) visibleYardMeshes++; });
+  yardLoading = false;
+  document.documentElement.dataset.tevyEnvironmentMode = 'glb';
+  assemblyEmit('assembly-progress',100,'工地环境已准备完成',{resource:'tracked_excavator_tevy_yard_optimized.glb'});
   console.info('Detailed construction yard loaded',detailedYardRoot.children.length,'meshes',visibleYardMeshes,'bounds',yardBounds.min.toArray(),yardBounds.max.toArray());
-  },undefined,(err)=>{
+  },(xhr)=>{
+    const loaded = Number(xhr?.loaded) || 0;
+    const total = Number(xhr?.total) || 0;
+    assemblyEmit('assembly-progress',100,'工地环境后台加载  '+assemblyFormatBytes(loaded)+(total?' / '+assemblyFormatBytes(total):''),{resource:'tracked_excavator_tevy_yard_optimized.glb',loaded,total});
+  },(err)=>{
     yardLoading = false;
+  document.documentElement.dataset.tevyEnvironmentMode = 'procedural';
   console.warn('Detailed construction yard failed to load, keeping procedural fallback.',err);
   });
  };
  const scheduleDetailedYard = () => {
-  if('requestIdleCallback' in window) requestIdleCallback(loadDetailedYard);
+  if('requestIdleCallback' in window) requestIdleCallback(loadDetailedYard,{timeout:900});
   else setTimeout(loadDetailedYard,2500);
  };
 const materialTextureCache = new Map();
@@ -1455,7 +1466,7 @@ function makeExcavatorTexture(kind){
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
   const palette = {
-    paint:['#a8651c','#d39a3e','#6f431c'],
+    paint:['#b87818','#edc24a','#70460f'],
     rubber:['#111820','#27333a','#060b10'],
     steel:['#697982','#b5c4c8','#33464e'],
     glass:['#183a4c','#5fa8b8','#102631'],
@@ -1526,7 +1537,7 @@ function makeExcavatorRoughnessTexture(){
 function applyExcavatorMaterials(root){
   const roughnessMap=makeExcavatorRoughnessTexture();
   const mats = {
-    paint:new THREE.MeshPhysicalMaterial({map:makeExcavatorTexture('paint'),roughnessMap,color:0xb87525,metalness:.24,roughness:.38,clearcoat:.38,clearcoatRoughness:.22,bumpMap:roughnessMap,bumpScale:.028}),
+    paint:new THREE.MeshPhysicalMaterial({map:makeExcavatorTexture('paint'),roughnessMap,color:0xd39a2d,metalness:.14,roughness:.46,clearcoat:.24,clearcoatRoughness:.24,bumpMap:roughnessMap,bumpScale:.028}),
     rubber:new THREE.MeshStandardMaterial({map:makeExcavatorTexture('rubber'),color:0x1c252a,metalness:.05,roughness:.9}),
     steel:new THREE.MeshPhysicalMaterial({map:makeExcavatorTexture('steel'),roughnessMap,color:0x66747a,metalness:.94,roughness:.28,clearcoat:.28,clearcoatRoughness:.18,bumpMap:roughnessMap,bumpScale:.035}),
     glass:new THREE.MeshPhysicalMaterial({map:makeExcavatorTexture('glass'),color:0x6fb9c6,metalness:.08,roughness:.12,transmission:.22,transparent:true,opacity:.82,clearcoat:.75}),
@@ -1553,7 +1564,7 @@ function applyExcavatorMaterials(root){
     o.receiveShadow = true;
   });
 }
-loader.load('game_ready/tracked_excavator_tevy_LOD0_REALISTIC.glb',(gltf)=>{
+loader.load('game_ready/tracked_excavator_tevy_LOD1_REALISTIC.glb?rev=lod1-meshopt-1',(gltf)=>{
   model = gltf.scene;
   // Preserve the Blender-authored industrial paint, steel, rubber and glass.
   // Runtime material replacement remains available for the dye controls, but
@@ -1563,6 +1574,10 @@ loader.load('game_ready/tracked_excavator_tevy_LOD0_REALISTIC.glb',(gltf)=>{
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for(const mat of materials){ if(mat) mat.envMapIntensity = .72; }
   });
+  // The compact LOD1 export keeps the assembly hierarchy and material slots,
+  // while the browser-side industrial palette restores the excavator's yellow
+  // paint, rubber tracks, steel rods and smoked glass without texture files.
+  applyExcavatorMaterials(model);
   motionModel = model.clone(true);
   motionModel.visible = false;
   model.traverse((o)=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
@@ -1584,6 +1599,7 @@ loader.load('game_ready/tracked_excavator_tevy_LOD0_REALISTIC.glb',(gltf)=>{
     requestAnimationFrame(() => requestAnimationFrame(() => {
       assemblyEmit('assembly-progress', 100, '关卡准备完成');
       assemblyEmit('assembly-ready', 100, '关卡准备完成');
+      scheduleDetailedYard();
     }));
   }).catch((error) => {
     console.error(error);
@@ -1593,7 +1609,7 @@ loader.load('game_ready/tracked_excavator_tevy_LOD0_REALISTIC.glb',(gltf)=>{
   const loaded = Number(xhr?.loaded) || 0;
   const total = Number(xhr?.total) || 0;
   const ratio = total ? Math.max(0, Math.min(1, loaded / total)) : 0;
-  assemblyEmit('assembly-progress', 30 + ratio * 58, '正在下载挖掘机模型  ' + assemblyFormatBytes(loaded) + (total ? ' / ' + assemblyFormatBytes(total) : ''), {resource:'tracked_excavator_tevy_LOD0_REALISTIC.glb', loaded, total});
+  assemblyEmit('assembly-progress', 30 + ratio * 58, '正在下载挖掘机模型  ' + assemblyFormatBytes(loaded) + (total ? ' / ' + assemblyFormatBytes(total) : ''), {resource:'tracked_excavator_tevy_LOD1_REALISTIC.glb', loaded, total});
 },(err)=>{
   console.error(err);
   assemblyEmit('assembly-error', assemblyReportedProgress, '挖掘机模型加载失败，请检查网络或资源路径');
